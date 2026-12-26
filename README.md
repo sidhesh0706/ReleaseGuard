@@ -68,17 +68,29 @@ The benchmark measures agreement with the stated synthetic release policy. It do
 
 ## Screenshots
 
-The release advisory recommends **HOLD** at **88/100** and identifies the restore-plan requirement:
+Captured from the actual local application during the automated desktop browser workflow (1440 × 1200). The examples use the bundled synthetic service, not production findings.
 
-![Release advisory showing seven inputs, an 88/100 risk score, and the restore-plan requirement](docs/screenshots/release-advisory.webp)
+### Repository import
 
-Security evidence flags two network flows and traces the high-severity audit finding to a transitive dependency:
+![Import-first ReleaseGuard repository workspace](docs/screenshots/repository-import.webp)
 
-![Security evidence showing two flagged flows and a 3D dependency path from @demo/telemetry to demo-replay](docs/screenshots/security-evidence.webp)
+### Security contracts and mandatory release gate
 
-The privacy view links a potential exposure to `src/checkout.js:3` for runtime verification:
+![Synthetic original build, HOLD decision, and executed access-control assertions](docs/screenshots/repository-contracts.webp)
 
-![Candidate privacy route showing the source location, telemetry call, and dependency path](docs/screenshots/privacy-route.webp)
+### Interactive risk graph
+
+![Focused security contract, typed relationships, and directed path to the release gate](docs/screenshots/repository-risk-graph.webp)
+
+### Remediation simulator
+
+![Hypothetical GO after proposed actions, with the actual assessment remaining HOLD](docs/screenshots/repository-remediation.webp)
+
+### Release Passport
+
+![Corrected synthetic build and matching unsigned revision-bound passport](docs/screenshots/repository-passport.webp)
+
+Original award-winning evidence dashboard remains available: [release advisory](docs/screenshots/release-advisory.webp) · [security evidence](docs/screenshots/security-evidence.webp) · [privacy route](docs/screenshots/privacy-route.webp).
 
 ---
 

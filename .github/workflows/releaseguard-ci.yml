@@ -32,7 +32,6 @@ jobs:
         env:
           CHROME_BIN: google-chrome
           RELEASEGUARD_SCREENSHOTS: browser-screenshots
-          RELEASEGUARD_EXPORT_SCREENSHOTS: '1'
         run: node test_browser.mjs
       - name: Preserve verification evidence
         if: always()

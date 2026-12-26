@@ -71,10 +71,6 @@ try {
     const result = await send("Page.captureScreenshot", {format: "webp", quality: 85});
     mkdirSync(process.env.RELEASEGUARD_SCREENSHOTS, {recursive: true});
     writeFileSync(join(process.env.RELEASEGUARD_SCREENSHOTS, filename), Buffer.from(result.data, "base64"));
-    if (process.env.RELEASEGUARD_EXPORT_SCREENSHOTS && !filename.includes("mobile")) {
-      for (let i = 0; i < result.data.length; i += 6000)
-        console.log("RG_SCREENSHOT:" + filename + ":" + (i / 6000) + ":" + result.data.slice(i, i + 6000));
-    }
   };
   await send("Runtime.enable");
   await send("Page.enable");

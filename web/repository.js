@@ -418,9 +418,11 @@ function remediation(view, r) {
     return card;
   }, "No prioritized corrective actions in this review.");
   const outcome = el("div", undefined, "sim-result"); outcome.hidden = true;
+  for (const check of checks) check.addEventListener("change", () => { outcome.hidden = true; });
   const run = button("Simulate selected actions", async () => {
     const request = currentRequest;
     run.disabled = true;
+    checks.forEach(check => { check.disabled = true; });
     outcome.hidden = true;
     try {
       const result = await api("simulate", {review: request, actions: checks.filter((check) => check.checked).map((check) => check.value)});
@@ -429,7 +431,8 @@ function remediation(view, r) {
         el("p", "Observed " + result.current_risk + " → hypothetical " + result.hypothetical_risk + " / 100. Actual recommendation remains " + result.current_decision + "."),
         el("p", result.remaining_blockers + " remaining mandatory failures or blockers."));
       outcome.hidden = false;
-    } catch (error) { if (currentReport === r) status(error.message, true); } finally { run.disabled = false; }
+    } catch (error) { if (currentReport === r) status(error.message, true); }
+    finally { run.disabled = false; checks.forEach(check => { check.disabled = false; }); }
   }, "primary repo-action");
   run.disabled = !checks.length;
   view.append(el("div", undefined, "repo-action-bar"), outcome);
@@ -458,9 +461,11 @@ function passport(view, r) {
   const bar = el("div", undefined, "repo-action-bar");
   const outcome = el("div", undefined, "sim-result"); outcome.hidden = true;
   const file = el("input"); file.type = "file"; file.accept = ".json"; file.setAttribute("aria-label", "Optional previously exported passport");
+  file.addEventListener("change", () => { outcome.hidden = true; });
   const verify = button("Verify passport", async () => {
     const request = currentRequest;
     verify.disabled = true;
+    file.disabled = true;
     outcome.hidden = true;
     try {
       if (file.files[0]?.size > 1000000) throw new Error("Passport file exceeds size limit.");
@@ -472,7 +477,7 @@ function passport(view, r) {
         el("p", "Integrity " + (result.integrity ? "matches" : "failed") + " · revision and evidence " +
           (result.revision_and_assessment_match ? "match" : "mismatch") + " · freshness " + (result.fresh ? "valid" : "expired or invalid")));
       outcome.hidden = false;
-    } catch (error) { if (currentReport === r) status(error.message, true); } finally { verify.disabled = false; }
+    } catch (error) { if (currentReport === r) status(error.message, true); } finally { verify.disabled = false; file.disabled = false; }
   });
   bar.append(button("Download passport", () => download(r.passport, "release-passport.json"), "primary repo-action"), verify, file);
   view.append(banner, grid, bar, outcome);
