@@ -1,10 +1,10 @@
-# ReleaseGuard: Complete Technical and Product Guide
+# ReleaseGuard: Original Prototype Technical and Product Guide
 
 ## Purpose of this document
 
-This is the detailed guide to ReleaseGuard as it exists in the current main
-branch. It explains the application from the perspective of a release owner,
-a developer, a security reviewer, and a future contributor.
+> Historical guide: this document describes the original award-winning Evidence Review prototype, not the complete current application. Its detailed engine notes remain useful for the preserved original workflow. For the current repository assessment, security contracts, diamond dependency paths, CLI, CI verification, and Release Passport, see the [current engineering guide](docs/repository-review.md) and [README](README.md).
+
+It explains the original application from the perspective of a release owner, a developer, a security reviewer, and a future contributor.
 
 ReleaseGuard is a local deployment-review workspace. It accepts a code diff and
 optional evidence artifacts, then returns a deployment recommendation:
@@ -1553,7 +1553,7 @@ Keep the same principles:
 
 ## 26. Future directions
 
-The following ideas are not implemented in the current branch.
+These were extension ideas at the time of the original prototype. Current capabilities and remaining limitations are maintained in the [current engineering guide](docs/repository-review.md).
 
 ### Dependency ecosystems
 
@@ -1591,7 +1591,7 @@ The following ideas are not implemented in the current branch.
 
 ### Release workflow
 
-- Command-line mode for CI.
+- Automated collection of evidence from external release workflows (the repository CLI and project CI verification are now implemented).
 - Pull-request annotations.
 - Policy-as-code configuration.
 - Signed exported reports.
