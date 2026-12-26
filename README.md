@@ -31,7 +31,7 @@ ReleaseGuard now includes a repository review workflow alongside its original ev
 ## Repository review walkthrough
 
 1. Run `python server.py` and visit `/repository`.
-2. In the synthetic document workspace, select Alice and Bob's budget. The original handler returns HTTP 200 for Alice's unauthorized request. The corrected handler returns HTTP 403.
+2. Expand **Try an access-control request** in the controlled demo, then select Alice and Bob's budget. The original handler returns HTTP 200 for Alice's unauthorized request. The corrected handler returns HTTP 403.
 3. Click **Review original build**. ReleaseGuard executes nine positive and negative assertions across four contracts. Two contracts fail and trigger **HOLD**, even at an observed risk score of 20/100.
 4. Inspect the source-linked findings and risk graph. Select the proposed remediation actions to simulate promotion eligibility.
 5. Click **Review corrected build**. The source is different and the same assertions run again. All four contracts pass and the bounded synthetic review recommends **GO**.
@@ -49,7 +49,7 @@ python -m unittest -v
 python benchmark_release.py
 ```
 
-The repository CLI ingests bounded UTF-8 source files from an explicitly selected local directory, skips excluded paths, and does not execute application code. Use `--fail-on-hold` for a blocking CI exit status. The included GitHub Actions workflow runs unit and API tests, syntax checks and synthetic release verification.
+The repository CLI ingests bounded UTF-8 source files from an explicitly selected local directory, counts excluded file/directory entries, and does not execute application code. Browser imports count excluded files. A static-site GO requires an explicitly enumerated, bounded passive source selection with no exclusions; the supplied scope is importer-declared, not independent proof of a complete repository. Imported dynamic applications remain HOLD while mandatory independent security tests are unsupported. Use `--fail-on-hold` for a blocking CI exit status. The included GitHub Actions workflow runs unit and API tests, syntax checks and synthetic release verification.
 
 ### Synthetic policy benchmark
 
@@ -111,23 +111,27 @@ PORT=9000 python server.py
 
 ## Repository architecture
 
+```mermaid
+flowchart LR
+    A[Local folder or synthetic demo] --> B[Bounded source intake and SHA-256 manifest]
+    C[Optional baseline and reports] --> B
+    B --> D[Route and contract inventory]
+    B --> E[Static findings and dependency graph]
+    D --> F[Evidence status and mandatory policy gates]
+    E --> F
+    F --> G[GO / CANARY / HOLD advisory]
+    G --> H[Risk graph and hypothetical remediation]
+    G --> I[Revision-bound unsigned Release Passport]
 ```
-ReleaseGuard/
-├── engine.py                   # Core assessment engine, diff parser, coverage mapping & scoring
-├── security_evidence.py        # Network flow metadata & npm audit report analysis
-├── dependency_evidence.py      # npm lockfile graph comparison & candidate privacy routes
-├── server.py                   # Local HTTP API and static file web server
-├── test_dependency_evidence.py # Comprehensive test suite
-├── web/                        # Web dashboard assets & demo fixtures
-│   ├── index.html              # Accessible UI structure & upload controls
-│   ├── app.js                  # Frontend state, streaming client & DOM rendering
-│   ├── style.css               # Responsive stylesheet & 3D dependency visualization
-│   ├── demo.json               # Full synthetic checkout fixture (HOLD)
-│   ├── demo-moderate.json      # Moderate service change fixture (CANARY)
-│   ├── demo-payments.json      # Payment retry fixture (CANARY)
-│   └── demo-go.json            # Low-risk maintenance fixture (GO)
-└── docs/screenshots/          # Advisory screenshots for documentation
-```
+
+| Component | Responsibility |
+| --- | --- |
+| `server.py` | Standard-library HTTP server, loopback by default; serves both dashboards and JSON APIs. |
+| `engine.py`, `security_evidence.py`, `dependency_evidence.py` | Original diff, coverage, incidents, network metadata and npm lockfile evidence. |
+| `release_intelligence.py`, `security_contracts.py` | Source manifest, baseline regression checks, contracts, policy gates, graph and passport. |
+| `review_cli.py`, `release_diff.py` | Local selection, exclusion accounting and revision comparison. |
+| `web/repository.html`, `web/repository.js`, `web/repository.css` | Import-first repository workspace with interactive evidence views; original dashboard unchanged. |
+| `benchmark_release.py`, `test_browser.mjs`, `test_*.py` | Synthetic policy benchmark, desktop/mobile browser integration and unit/API regression checks. |
 
 ---
 

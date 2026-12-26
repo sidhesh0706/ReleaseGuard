@@ -14,27 +14,32 @@ from release_intelligence import (
 )
 
 
-def read_source(root):
+def read_source(root, *, with_scope=False):
     root = Path(root).absolute()
     metadata = root.lstat()
     if not stat.S_ISDIR(metadata.st_mode) or _is_reparse_point(metadata):
         raise ValueError("Source root must be a regular directory.")
-    files, total = {}, 0
+    files, total, omitted = {}, 0, 0
     for directory, subdirectories, names in os.walk(root, followlinks=False):
         directory = Path(directory)
-        subdirectories[:] = [
+        allowed = [
             name for name in sorted(subdirectories)
             if not name.startswith(".") and name.lower() not in EXCLUDED
             and stat.S_ISDIR((directory / name).lstat().st_mode)
             and not _is_reparse_point((directory / name).lstat())
         ]
+        # Omitted directory entries are counted without traversing them.
+        omitted += len(subdirectories) - len(allowed)
+        subdirectories[:] = allowed
         for name in sorted(names):
             path = directory / name
             relative = path.relative_to(root).as_posix()
             if not supported_path(relative):
+                omitted += 1
                 continue
             metadata = path.lstat()
             if not stat.S_ISREG(metadata.st_mode) or _is_reparse_point(metadata):
+                omitted += 1
                 continue
             if metadata.st_size > MAX_FILE or len(files) >= MAX_FILES:
                 raise ValueError("Source file or count exceeds the review limit.")
@@ -43,8 +48,15 @@ def read_source(root):
             total += len(content)
             if len(content) > MAX_FILE or total > MAX_TOTAL:
                 raise ValueError("Source snapshot exceeds the review size limit.")
-            files[relative] = content.decode("utf-8")
-    return files
+            try:
+                decoded = content.decode("utf-8")
+                if "\x00" in decoded:
+                    raise UnicodeError("Non-text source")
+            except UnicodeError:
+                omitted += 1
+                continue
+            files[relative] = decoded
+    return (files, omitted) if with_scope else files
 
 
 def main():
@@ -68,7 +80,11 @@ def main():
         if args.demo:
             request = {"demo": args.demo}
         else:
-            request = {"files": read_source(args.source), "baseline": read_source(args.baseline) if args.baseline else {},
+            files, omitted = read_source(args.source, with_scope=True)
+            before, prior_omitted = read_source(args.baseline, with_scope=True) if args.baseline else ({}, 0)
+            request = {"files": files, "baseline": before,
+                       "scope": {"current_count": len(files), "baseline_count": len(before),
+                                 "current_excluded": omitted, "baseline_excluded": prior_omitted},
                        "policy": args.policy, "repository": args.repository, "commit": args.commit}
             if args.artifact_manifest:
                 request["artifact_manifest"] = json.loads(args.artifact_manifest.read_text(encoding="utf-8"))

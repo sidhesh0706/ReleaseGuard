@@ -23,7 +23,8 @@ def cases():
         "static-help": {"help.txt": "Public support instructions"},
     }
     for name, files in controls.items():
-        yield name, False, {"files": files, "policy": "static"}
+        yield name, False, {"files": files, "policy": "static", "scope": {
+            "current_count": len(files), "baseline_count": 0, "current_excluded": 0, "baseline_excluded": 0}}
     # Deliberate fake credentials exercise the legacy critical rules in distinct forms.
     for name, code in {
         "literal-api-key": 'api_key = "SYNTHETIC_TOKEN_001"',
@@ -67,7 +68,8 @@ def cases():
     yield "stale-evidence", True, {"files": {"api.py": "def view(): return 200"}, "reports": {
         "coverage": {"text": "SF:api.py\nDA:1,1\nend_of_record\n", "revision": "different", "collected_at": "2000-01-01T00:00:00Z"}}}
     # Held-out variations exercise distinct policy conditions, not new tuned thresholds.
-    yield "holdout-clean-markup", False, {"files": {"404.html": "<h1>Page missing</h1>"}, "policy": "static"}
+    yield "holdout-clean-markup", False, {"files": {"404.html": "<h1>Page missing</h1>"}, "policy": "static",
+        "scope": {"current_count": 1, "baseline_count": 0, "current_excluded": 0, "baseline_excluded": 0}}
     yield "holdout-sensitive-no-runtime", True, {"files": {"index.html": "<h1>Customer portal</h1>"}, "policy": "sensitive"}
     yield "holdout-fake-clean-auth", True, {"files": {"api.py": "@app.get('/api/users')\ndef read():\n return all_users"}, "policy": "internal"}
     yield "holdout-unsupported-static", True, {"files": {"client.js": "fetch('/api/customers')"}, "policy": "static"}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import hashlib
+import html
 import json
 import re
 from collections import deque
@@ -35,7 +36,7 @@ SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".sql", ".json"
 EXCLUDED = {".git", "node_modules", ".next", ".venv", "venv", "dist", "build", "__pycache__"}
 EMPTY_LOCK = '{"lockfileVersion":3,"packages":{"":{}}}'
 WEIGHTS = {"critical": 20, "high": 10, "medium": 5, "low": 1}
-ACTIVE_MARKUP = re.compile(r"<(?:script|iframe|object|embed|form)\b|\bon[a-z]+\s*=", re.I)
+ACTIVE_MARKUP = re.compile(r"<(?:script|iframe|object|embed|form|svg|math|base)\b|\bon[a-z]+\s*=|javascript\s*:|http-equiv\s*=|@import\b", re.I)
 
 
 def digest(value):
@@ -71,6 +72,19 @@ def validate_files(value, *, allow_empty=False):
             raise ValueError("Source map exceeds the supported file or total size limit.")
         result[path] = source
     return result
+
+
+def review_scope(raw, files, before):
+    """Importer-declared enumeration, never independent proof of a complete repository."""
+    if raw is None:
+        return {"declared": False, "current_excluded": None, "baseline_excluded": None}
+    if not isinstance(raw, dict) or set(raw) != {"current_count", "baseline_count", "current_excluded", "baseline_excluded"}:
+        raise ValueError("Invalid source scope declaration.")
+    if any(type(value) is not int or not 0 <= value <= 1_000_000 for value in raw.values()):
+        raise ValueError("Invalid source scope counts.")
+    if raw["current_count"] != len(files) or raw["baseline_count"] != len(before):
+        raise ValueError("Source scope counts do not match submitted files.")
+    return {"declared": True, **raw}
 
 
 def source_manifest(files):
@@ -327,9 +341,10 @@ def risk_graph(endpoints, contracts, findings, evidence, dependencies, routes, a
         nodes.setdefault(key, {"id": key, "label": label, "kind": kind, "detail": detail})
         return key
 
-    def edge(source, target, relation, proof, confidence):
+    def edge(source, target, relation, proof, confidence, source_revision=None):
         edges.append({"source": source, "target": target, "relation": relation,
-                      "evidence": proof, "confidence": confidence, "revision": revision})
+                      "evidence": proof, "confidence": confidence, "revision": revision,
+                      "source_revision": source_revision or revision})
 
     gate = node("release", "Release gate", "gate", "Policy decision from verified and provided evidence.")
     for endpoint in endpoints:
@@ -354,7 +369,7 @@ def risk_graph(endpoints, contracts, findings, evidence, dependencies, routes, a
     for row in findings:
         file = node("file:" + row["file"], row["file"], "file", row["provenance"])
         target = node(row["id"], row["title"], "finding", row["severity"] + " · " + row["provenance"])
-        edge(file, target, "contains evidence", row["provenance"], "verified" if row["contract"] else "candidate")
+        edge(file, target, "contains evidence", row["provenance"], "verified" if row["contract"] else "candidate", row["source_revision"])
         if row["contract"]:
             edge(row["contract"], target, "failed verification", row["provenance"], "verified")
         edge(target, gate, "blocks release" if row["blocker"] else "affects risk", row["severity"], "policy")
@@ -389,7 +404,7 @@ def make_passport(report, manifest, supplied_digests, build_digest, now, reposit
         "source_manifest_digest": digest(manifest), "build_manifest_digest": build_digest,
         "artifact_scope": "submitted source and supplied build manifest" if build_digest else "submitted UTF-8 source snapshot",
         "policy_version": POLICY_VERSION, "policy": report["policy"], "decision": report["decision"],
-        "risk": report["risk"], "evidence_digest": digest(report["evidence"]),
+        "risk": report["risk"], "evidence_digest": digest(report["evidence"]), "scope_digest": digest(report["scope"]),
         "report_digests": supplied_digests, "unresolved_findings": [row["id"] for row in report["findings"]],
         "verification": {row["id"]: row["status"] for row in report["contracts"]},
         "issued_at": now.isoformat(), "expires_at": (now + timedelta(hours=24)).isoformat(),
@@ -473,18 +488,33 @@ def assess_repository(request, *, now=None):
     if demo:
         demo_probes(module.handle, contracts)
     findings, truncated = static_findings(before, files)
-    evidence = [evidence_status("source", "Source snapshot", "Passed", True,
+    scope = review_scope(request.get("scope") if not demo else {
+        "current_count": len(files), "baseline_count": len(before),
+        "current_excluded": 0, "baseline_excluded": 0}, files, before)
+    scope_complete = scope["declared"] and scope["current_excluded"] == scope["baseline_excluded"] == 0
+    baseline_revision = digest(source_manifest(before)) if before else None
+    evidence = [evidence_status("source", "Submitted source snapshot", "Passed", True,
         f"{len(files)} files hashed and inspected", "local computation")]
-    is_static = (policy == "static"
+    evidence.append(evidence_status("source-scope", "Source selection and exclusions",
+        "Passed" if scope_complete else "Unverified", True,
+        ("Bounded synthetic fixture." if demo else
+         "Importer declared no exclusions in selected scope; repository completeness is not independently verified."
+         if scope_complete else
+         f'{scope["current_excluded"]} current and {scope["baseline_excluded"]} baseline entries excluded; review scope incomplete.'
+         if scope["declared"] else "No source enumeration supplied; completeness of the selected scope is unknown."),
+        "local fixture" if demo else "importer-declared scope" if scope["declared"] else "missing"))
+    is_static = (policy == "static" and scope_complete
         and all(PurePosixPath(path).suffix.lower() in {".html", ".css", ".md", ".txt"} for path in set(files) | set(before))
-        and not any(ACTIVE_MARKUP.search(source) for source in list(files.values()) + list(before.values())))
+        and not any(ACTIVE_MARKUP.search(html.unescape(source)) for source in list(files.values()) + list(before.values())))
     inventory_status = "Passed" if demo or is_static else "Unverified"
     evidence.append(evidence_status("inventory", "Applicable endpoint inventory", inventory_status, True,
         f"{len(endpoints)} endpoint candidates. Full route coverage requires independent verification."
         if not demo and not is_static else f"{len(endpoints)} endpoints in the bounded scope.", "static analysis"))
-    evidence.append(evidence_status("analysis-scope", "Analysis scope and parser completeness",
-        "Unverified" if unsupported or inventory_truncated or truncated else "Passed", True,
-        "Analysis limits or parse failures require review." if unsupported or inventory_truncated or truncated else "Supported source inventory and pattern checks completed.", "local computation"))
+    evidence.append(evidence_status("analysis-scope", "Analysis scope and parser limits",
+        "Unverified" if unsupported or inventory_truncated or truncated or not (demo or is_static) else "Passed", True,
+        "Analysis limits, unsupported routing or parse failures require review." if unsupported or inventory_truncated or truncated else
+        "Pattern checks completed, but imported application behavior is not fully verified." if not (demo or is_static) else
+        "Bounded supported source checks completed.", "local computation"))
     for contract in contracts:
         evidence.append(evidence_status(contract["id"], contract["requirement"] + " (" + contract["route"] + ")",
             contract["status"], True, contract["evidence"], contract["origin"]))
@@ -533,10 +563,12 @@ def assess_repository(request, *, now=None):
         findings = findings[:MAX_FINDINGS]
         evidence.append(evidence_status("finding-limit", "Complete finding inventory", "Unverified", True,
             "Finding limit reached; split the review.", "local computation"))
+    for row in findings:
+        row["source_revision"] = baseline_revision if row["provenance"].startswith("Baseline") else revision
     outcome = evaluate(findings, evidence)
     actions = remediation(findings, evidence)
     report = {**outcome, "policy": policy, "policy_name": POLICIES[policy], "revision": revision,
-        "baseline_revision": digest(source_manifest(before)) if before else None, "demo": demo,
+        "baseline_revision": baseline_revision, "demo": demo, "scope": scope, "repository": repository,
         "changes": difference(before, files), "endpoints": endpoints, "contracts": contracts,
         "evidence": evidence, "findings": findings, "dependencies": dependencies, "database": database,
         "privacy_routes": routes, "remediation": actions}

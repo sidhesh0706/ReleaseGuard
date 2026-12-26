@@ -89,6 +89,28 @@ class RepositoryReviewTests(unittest.TestCase):
         report = self.assess(files={"index.html": "<script>fetch('/api/users')</script>"}, policy="static")
         self.assertEqual(report["decision"], "HOLD")
 
+    def test_scope_is_conservative_and_bound_to_passport(self):
+        files = {"index.html": "<h1>Public notes</h1>"}
+        scope = {"current_count": 1, "baseline_count": 0, "current_excluded": 0, "baseline_excluded": 0}
+        complete = self.assess(files=files, policy="static", scope=scope)
+        self.assertEqual(complete["decision"], "GO")
+        for report in (self.assess(files=files, policy="static"),
+                       self.assess(files=files, policy="static", scope=scope | {"current_excluded": 1})):
+            self.assertEqual(report["decision"], "HOLD")
+            self.assertFalse(verify_passport(complete["passport"], report, NOW)["valid"])
+        with self.assertRaises(ValueError):
+            self.assess(files=files, scope=scope | {"current_count": 2})
+        self.assertEqual(self.assess(files={"index.html": '<a href="javascript:run()">Go</a>'},
+                                    policy="static", scope=scope)["decision"], "HOLD")
+
+    def test_baseline_finding_revision_is_not_current_source(self):
+        report = self.assess(files={"api.py": "def get():\n return 200"},
+                             baseline={"api.py": "def get():\n if not authenticate(): return 401\n return 200"})
+        row = next(row for row in report["findings"] if row["provenance"] == "Baseline line removal")
+        self.assertEqual(row["source_revision"], report["baseline_revision"])
+        edge = next(edge for edge in report["graph"]["edges"] if edge["target"] == row["id"])
+        self.assertEqual(edge["source_revision"], report["baseline_revision"])
+
     def test_source_limits_and_paths(self):
         for path in ("../secret.py", "/abs/file.py", "a/../../b.py", ".env", "node_modules/a.js", "C:/secret.py"):
             with self.subTest(path=path), self.assertRaises(ValueError):
