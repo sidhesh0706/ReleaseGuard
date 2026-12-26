@@ -68,7 +68,7 @@ The benchmark measures agreement with the stated synthetic release policy. It do
 
 ## Screenshots
 
-Captured from the actual local application during the automated desktop browser workflow (1440 × 1200). The examples use the bundled synthetic service, not production findings.
+Actual application captures from desktop browser verification and the live local Evidence Review. All populated examples use bundled synthetic evidence, not production findings.
 
 ### Repository import
 
@@ -90,7 +90,19 @@ Captured from the actual local application during the automated desktop browser 
 
 ![Corrected synthetic build and matching unsigned revision-bound passport](docs/screenshots/repository-passport.webp)
 
-Original award-winning evidence dashboard remains available: [release advisory](docs/screenshots/release-advisory.webp) · [security evidence](docs/screenshots/security-evidence.webp) · [privacy route](docs/screenshots/privacy-route.webp).
+### Original Evidence Review — landing page
+
+The original award-winning dashboard brings seven release-evidence signals together in a local-first assessment workspace.
+
+![Original ReleaseGuard Evidence Review landing page with scenario selection and evidence intake](docs/screenshots/evidence-review-landing.jpg)
+
+### Original Evidence Review — release advisory
+
+The checkout privacy scenario loads all seven evidence files and returns a HOLD recommendation at 88/100, with a mandatory restore-plan gate and an explainable score composition.
+
+![Original Evidence Review after running the synthetic checkout privacy scenario](docs/screenshots/evidence-review-assessment.jpg)
+
+Explore the original dashboard's detailed [security evidence](docs/screenshots/security-evidence.webp) and [privacy route](docs/screenshots/privacy-route.webp) captures.
 
 ---
 
