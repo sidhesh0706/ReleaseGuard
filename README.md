@@ -40,6 +40,20 @@ cd ReleaseGuard
 python server.py
 ```
 
+If port `8765` is busy, start the server on an available alternative, such as `8766`:
+
+```powershell
+# Windows PowerShell
+$env:PORT = '8766'; python server.py
+```
+
+```bash
+# Linux/macOS
+PORT=8766 python server.py
+```
+
+Open `http://127.0.0.1:8766/` (Evidence Review) or `http://127.0.0.1:8766/repository` (Repository Review). In PowerShell, remove the override after stopping the server with `Remove-Item Env:PORT` to restore the default.
+
 | Workspace | What to try |
 | --- | --- |
 | [Evidence Review](http://127.0.0.1:8765/) | Load **Checkout privacy route**, then **Run assessment**. Explore HOLD, CANARY and GO scenarios, security evidence, privacy routes and rollback. |
