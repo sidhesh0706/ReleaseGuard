@@ -1,0 +1,99 @@
+.repo-shell { padding-bottom: 64px; }
+.rg-mark { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid #506443; border-radius: 8px; color: var(--accent); background: #232b20; font: 700 13px var(--code-font); }
+.review-nav { display: flex; gap: 20px; font-size: .82rem; color: var(--muted); }
+.review-nav a[aria-current] { color: var(--accent); }
+.repo-intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 36px 0 24px; }
+.repo-intro h1 { max-width: 750px; margin: 8px 0; font-size: clamp(2rem, 4vw, 3.35rem); letter-spacing: -.055em; line-height: 1.02; }
+.repo-intro p { max-width: 700px; margin: 0; color: var(--muted); }
+.repo-intro .eyebrow { color: var(--accent); }
+.repo-demo { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; padding: 24px; align-items: center; }
+.repo-demo h2 { font-size: 1.55rem; margin: 6px 0; }
+.repo-demo p:not(.panel-kicker) { color: var(--muted); margin: 0 0 20px; max-width: 60ch; }
+.demo-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.primary.repo-action { width: auto; margin: 0; min-width: 170px; padding: 12px 16px; justify-content: center; }
+.synthetic-preview { padding: 14px; background: var(--inset); border: 1px solid var(--line); border-radius: 10px; }
+.synthetic-preview .panel-kicker { margin: 0 0 8px; }
+.preview-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.preview-row strong, .preview-row small { display: block; }
+.preview-row small { color: var(--muted); }
+.preview-avatar { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 7px; background: #34402c; color: var(--accent); font-weight: 700; }
+.preview-avatar.admin { background: #473b28; color: var(--caution); }
+.preview-lock { margin-left: auto; font: .72rem var(--code-font); color: var(--muted); }
+.demo-request-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+.demo-request-form button { align-self: end; }
+.repo-demo .demo-response { font: .76rem var(--code-font); margin: 10px 0 0; overflow-wrap: anywhere; }
+.repo-import { padding: 17px 22px; margin-top: 16px; }
+.repo-import summary { display: flex; justify-content: space-between; gap: 8px; align-items: center; list-style: none; }
+.repo-import summary:after { content: "+"; color: var(--accent); font-size: 1.2rem; }
+.repo-import[open] summary:after { content: "−"; }
+.repo-import summary span { color: var(--muted); font-size: .8rem; margin-left: auto; }
+.repo-import form { margin-top: 16px; }
+.repo-import-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+.repo-field { display: flex; flex-direction: column; gap: 7px; font-size: .85rem; font-weight: 600; min-width: 0; }
+.repo-field small { color: var(--muted); font-weight: 400; }
+.repo-field input, .repo-field select, .graph-filter { background: var(--inset); border: 1px solid var(--line); border-radius: 7px; color: var(--ink); padding: 9px 10px; width: 100%; min-width: 0; font: inherit; }
+.repo-status { min-height: 24px; color: var(--muted); font-size: .84rem; margin: 10px 0; }
+.repo-empty { padding: 36px 24px; text-align: center; color: var(--muted); }
+.repo-empty h2 { color: var(--ink); margin: 0 0 7px; }
+.repo-result-head { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
+.repo-metric { background: var(--panel); padding: 22px; min-width: 0; }
+.repo-metric strong { font-size: clamp(1.8rem,4vw,3rem); display: block; line-height: 1.2; letter-spacing: -.05em; }
+.repo-metric small { display: block; color: var(--muted); font-size: .8rem; }
+.repo-metric .panel-kicker { margin: 0 0 8px; }
+.tone-hold, .tone-failed { color: var(--danger); }
+.tone-canary, .tone-unverified, .tone-unsupported { color: var(--caution); }
+.tone-go, .tone-passed, .tone-provided { color: var(--safe); }
+.repo-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 14px 0; color: var(--muted); font: .77rem var(--code-font); overflow-wrap: anywhere; }
+.repo-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin: 0 0 15px; }
+.repo-tab { flex: 0 0 auto; background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 8px 12px; color: var(--muted); font-size: .85rem; }
+.repo-tab[aria-pressed="true"] { background: #2c3526; border-color: #506443; color: var(--accent); }
+.repo-view { padding: 20px; }
+.repo-view h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.repo-view h3 { margin: 20px 0 8px; font-size: 1rem; }
+.repo-view > p { color: var(--muted); margin: 0 0 14px; font-size: .88rem; }
+.repo-list { display: grid; gap: 8px; }
+.repo-row { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--inset); overflow-wrap: anywhere; }
+.repo-row-head { display: flex; gap: 10px; align-items: start; justify-content: space-between; }
+.repo-row strong { font-weight: 600; }
+.repo-row p { margin: 5px 0 0; font-size: .8rem; color: var(--muted); }
+.repo-row .location { color: var(--muted); font: .75rem var(--code-font); }
+.repo-tag { font: .75rem var(--code-font); white-space: nowrap; }
+.repo-probe { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .8rem; }
+.repo-probe:first-of-type { margin-top: 12px; }
+.repo-probe span:last-child { font: .72rem var(--code-font); white-space: nowrap; }
+.graph-picker { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.graph-filter { max-width: 270px; font-size: .82rem; }
+.graph-layout { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; align-items: start; }
+.graph-lane { display: grid; gap: 8px; min-width: 0; }
+.graph-lane > small { font: .72rem var(--code-font); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.graph-node { text-align: left; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); color: var(--ink); overflow-wrap: anywhere; font: inherit; font-size: .8rem; }
+.graph-node:hover { border-color: var(--accent); }
+.graph-node small { display: block; color: var(--muted); font: .69rem var(--code-font); margin-bottom: 5px; }
+.graph-focus { border: 1px solid var(--accent); padding: 14px; border-radius: 8px; background: #232c20; overflow-wrap: anywhere; }
+.graph-focus p { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+.graph-relation { color: var(--muted); font: .68rem var(--code-font); overflow-wrap: anywhere; }
+.sim-select { width: 100%; display: flex; gap: 9px; align-items: start; cursor: pointer; }
+.sim-select input { margin-top: 5px; }
+.repo-action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.sim-result { border: 1px dashed #64764c; padding: 14px; border-radius: 8px; margin-top: 14px; }
+.sim-result strong { font-size: 1.35rem; display: block; }
+.passport-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.passport-grid > div { padding: 12px; border: 1px solid var(--line); border-radius: 7px; min-width: 0; }
+.passport-grid span { display: block; font: .75rem var(--code-font); color: var(--muted); }
+.passport-grid strong { display: block; font: .8rem var(--code-font); overflow-wrap: anywhere; margin-top: 5px; }
+.repo-view .example { width: auto; }
+.repo-evidence-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+.repo-evidence-form button { align-self: end; }
+@media (max-width: 760px) {
+  .repo-intro { align-items: start; flex-direction: column; padding-top: 22px; }
+  .repo-demo, .repo-import-grid, .repo-evidence-form { grid-template-columns: 1fr; }
+  .repo-result-head { grid-template-columns: 1fr; }
+  .repo-metric { padding: 16px; }
+  .review-nav { gap: 10px; flex-wrap: wrap; }
+  .mast-inner .local { display: none; }
+  .repo-import summary span { display: none; }
+  .graph-layout, .passport-grid { grid-template-columns: 1fr; }
+  .graph-lane:nth-child(2) { grid-row: 1; }
+  .repo-view { padding: 14px; }
+  .repo-probe { flex-wrap: wrap; }
+}

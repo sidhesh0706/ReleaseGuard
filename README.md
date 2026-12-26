@@ -1,10 +1,12 @@
 # ReleaseGuard
 
-**Evidence-based deployment review for release owners**
+**Evidence-based deployment review for release owners and AI-generated applications**
 
 ReleaseGuard brings code changes, test coverage, incident history, and security evidence into a single release review. It returns a **GO**, **CANARY**, or **HOLD** recommendation with a risk breakdown, evidence for each finding, and a rollback checklist. The release owner makes the deployment decision.
 
-Built by **Team LLmborghini** for **Agent Forge**.
+Built by **Team LLmborghini**, first place at **Agent Forge 2026**.
+
+ReleaseGuard now includes a repository review workflow alongside its original evidence-driven release assessment. Run `python server.py` and open [Repository review](http://127.0.0.1:8765/repository) to investigate application-specific contracts, evidence sufficiency, cross-layer risk and revision-bound release advisories.
 
 [Demo video link](DEMO%20VIDEO%20LINK.txt) · [Submission deck](Releaseguard%20Final%20PPT.pptx) · [Run the checkout demo](#demo-walkthrough)
 
@@ -12,11 +14,55 @@ Built by **Team LLmborghini** for **Agent Forge**.
 
 ## Highlights
 
+- **Security contracts.** Infer endpoint requirements from supported Python, Express and Next.js route patterns. Declare additional requirements with JSON. Bundled synthetic service tests independently demonstrate cross-user and administrator authorization failures and their correction.
+- **Revision-bound evidence.** Assess a source snapshot and optional baseline, flag changed or removed security controls, check report freshness and identity and block releases when mandatory verification is missing.
+- **Risk graph and remediation.** Navigate typed evidence relationships and simulate the effect of corrective actions. Hypothetical outcomes never change the actual recommendation.
+- **Release Passport.** Export an unsigned advisory binding a source digest, policy, verification results and evidence digests. Verify it against a fresh assessment and optionally a supplied build manifest.
+- **Dependency intelligence.** Trace resolved npm package instances and shared paths, including diamond-shaped dependencies. Identify candidate privacy flows and missing resolution evidence.
+
 - **Network sniffing exposure.** Review supplied, classified network-flow metadata for sensitive data on cleartext or unverified transport. The app uses metadata from your monitoring workflow.
 - **Transitive dependencies and vulnerabilities.** Import an npm audit report, compare baseline and proposed lockfiles, and inspect dependency paths in 3D or flat view.
 - **Data privacy and sensitive data.** Flag sensitive fields and potential personal data in logs. Trace candidate exposure from changed JavaScript or TypeScript code through a direct npm dependency to a changed transitive package.
 - **Explainable release gates.** Combine change impact, coverage, incident history, security, and privacy evidence with hard release gates and recommended actions.
 - **Local execution.** Start with Python 3.10+ and its standard library. The server binds to loopback by default, analyzes evidence in memory, and exports a redacted JSON advisory.
+
+---
+
+## Repository review walkthrough
+
+1. Run `python server.py` and visit `/repository`.
+2. In the synthetic document workspace, select Alice and Bob's budget. The original handler returns HTTP 200 for Alice's unauthorized request. The corrected handler returns HTTP 403.
+3. Click **Review original build**. ReleaseGuard executes nine positive and negative assertions across four contracts. Two contracts fail and trigger **HOLD**, even at an observed risk score of 20/100.
+4. Inspect the source-linked findings and risk graph. Select the proposed remediation actions to simulate promotion eligibility.
+5. Click **Review corrected build**. The source is different and the same assertions run again. All four contracts pass and the bounded synthetic review recommends **GO**.
+6. Open **Passport**, download the JSON and verify it. Selecting the original build and checking the corrected build's passport demonstrates revision mismatch.
+
+The synthetic service uses in-process, synthetic identity assertions. It does not expose an insecure production service or exercise an arbitrary uploaded repository. See [engineering details and presentation guide](docs/repository-review.md) for the complete trust model and limitations.
+
+### Repository CLI and CI
+
+```sh
+python review_cli.py --demo secure --out secure-review.json --passport-out secure-passport.json
+python review_cli.py --demo secure --verify secure-passport.json
+python review_cli.py --source ./application --baseline ./previous --policy saas --out review.json
+python -m unittest -v
+python benchmark_release.py
+```
+
+The repository CLI ingests bounded UTF-8 source files from an explicitly selected local directory, skips excluded paths, and does not execute application code. Use `--fail-on-hold` for a blocking CI exit status. The included GitHub Actions workflow runs unit and API tests, syntax checks and synthetic release verification.
+
+### Synthetic policy benchmark
+
+Reproducible command `python benchmark_release.py`. The 40 handcrafted scenarios include 30 release-blocking cases and 10 eligible controls. Five additional variations within that set are labeled as holdout cases. They do not represent an independently collected dataset.
+
+| Metric | Original diff engine | Repository review |
+| --- | ---: | ---: |
+| Cases correctly blocked (of 30) | 8 | 30 |
+| Must-block cases recommended GO | 9 | 0 |
+| Must-block cases recommended CANARY | 13 | 0 |
+| Eligible controls recommended GO (of 10) | 9 | 10 |
+
+The benchmark measures agreement with the stated synthetic release policy. It does not establish real-world vulnerability-detection accuracy, calibrated failure probabilities, or production readiness.
 
 ---
 

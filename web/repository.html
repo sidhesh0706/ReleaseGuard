@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111312">
+  <title>ReleaseGuard | Repository review</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/repository.css">
+  <script defer src="/repository.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <a href="/" class="wordmark"><span class="rg-mark" aria-hidden="true">RG</span>ReleaseGuard</a>
+      <nav class="review-nav" aria-label="Workspace">
+        <a href="/">Evidence review</a>
+        <a href="/repository" aria-current="page">Repository review</a>
+      </nav>
+      <span class="local"><i></i> Local workspace</span>
+    </div>
+  </header>
+  <main class="shell repo-shell">
+    <section class="repo-intro">
+      <div>
+        <p class="eyebrow"><i></i> Application assurance</p>
+        <h1>Does your application keep its promises?</h1>
+        <p>Verify release evidence, investigate security contracts, and trace risks before production.</p>
+      </div>
+      <a class="example" href="#repo-results">View assessment</a>
+    </section>
+    <section class="repo-demo panel" aria-labelledby="demo-title">
+      <div>
+        <p class="panel-kicker">Controlled demonstration</p>
+        <h2 id="demo-title">Document workspace</h2>
+        <p>A synthetic SaaS service with two users, private documents and an admin endpoint. ReleaseGuard executes positive and negative access-control assertions against each bundled version.</p>
+        <div class="demo-actions">
+          <button type="button" class="primary repo-action" id="demo-insecure">Review original build</button>
+          <button type="button" class="example" id="demo-secure">Review corrected build</button>
+        </div>
+      </div>
+      <div class="synthetic-preview" aria-label="Synthetic document workspace">
+        <p class="panel-kicker">App preview · synthetic accounts</p>
+        <div class="preview-row"><span class="preview-avatar">A</span><div><strong>Alice</strong><small>Owns roadmap</small></div><span class="preview-lock">Private</span></div>
+        <div class="preview-row"><span class="preview-avatar">B</span><div><strong>Bob</strong><small>Owns budget</small></div><span class="preview-lock">Private</span></div>
+        <div class="preview-row"><span class="preview-avatar admin">!</span><div><strong>Administration</strong><small>Restricted operation</small></div><span class="preview-lock">Admin</span></div>
+        <form id="demo-request-form" class="demo-request-form">
+          <label class="repo-field">Build<select id="demo-variant"><option value="insecure">Original</option><option value="secure">Corrected</option></select></label>
+          <label class="repo-field">Synthetic account<select id="demo-actor"><option value="alice">Alice</option><option value="bob">Bob</option><option value="admin">Admin</option><option value="">Guest</option></select></label>
+          <label class="repo-field">Requested resource<select id="demo-resource"><option value="doc-a">Alice's roadmap</option><option value="doc-b">Bob's budget</option><option value="admin">Administration</option></select></label>
+          <button type="submit" class="example">Request resource</button>
+        </form>
+        <p class="demo-response" id="demo-response" role="status">Choose an account to try a request.</p>
+      </div>
+    </section>
+    <details class="repo-import panel">
+      <summary><strong>Review your own repository</strong><span>Read an authorized local source folder</span></summary>
+      <form id="repo-form">
+        <div class="repo-import-grid">
+          <label class="repo-field">Repository label<input id="repo-label" maxlength="180" placeholder="my-application"></label>
+          <label class="repo-field">Release policy<select id="repo-policy"><option value="saas">Public SaaS</option><option value="internal">Internal business application</option><option value="sensitive">Sensitive-data application</option><option value="static">Static website</option></select></label>
+          <label class="repo-field">Current source folder<input id="repo-files" type="file" webkitdirectory multiple required><small>Supported text source only. Secret files and build directories are excluded.</small></label>
+          <label class="repo-field">Baseline source folder (optional)<input id="repo-baseline" type="file" webkitdirectory multiple><small>Compare the previous source revision to detect removed controls.</small></label>
+          <label class="repo-field">Declared commit SHA (optional)<input id="repo-commit" placeholder="Full Git commit SHA"></label>
+          <label class="repo-field">Security contracts (optional JSON)<input id="repo-contracts" type="file" accept=".json"><small>Declare endpoint-specific authentication, ownership, admin, privacy or integrity requirements.</small></label>
+        </div>
+        <button type="submit" class="primary repo-action">Assess source snapshot</button>
+      </form>
+    </details>
+    <p id="repo-status" role="status" class="repo-status"></p>
+    <p id="repo-error" role="alert" class="error" hidden></p>
+    <section id="repo-results" aria-live="polite">
+      <div class="repo-empty panel"><h2>Begin a repository review</h2><p>Run the controlled demonstration or select an authorized source folder to inspect its evidence.</p></div>
+    </section>
+  </main>
+</body>
+</html>
