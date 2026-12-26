@@ -132,6 +132,8 @@ def coverage_index(raw):
                 covered, missed = row.get("executed_lines"), row.get("missing_lines")
                 if not all(isinstance(group, list) and all(type(n) is int and n > 0 for n in group) for group in (covered, missed)):
                     raise ValueError
+                if set(covered).intersection(missed):
+                    raise ValueError
                 result[normalized(path.strip())] = (set(covered), set(missed))
             return result
         results = {}
@@ -148,10 +150,14 @@ def coverage_index(raw):
                 if len(parts) < 2:
                     raise ValueError
                 number, count = parts[0].strip(), parts[1].strip()
-                (covered if int(count) > 0 else missed).add(int(number))
+                number, count = int(number), int(count)
+                if number <= 0 or count < 0 or (count > 0 and number in missed) or (count == 0 and number in covered):
+                    raise ValueError
+                (covered if count > 0 else missed).add(number)
             elif line == "end_of_record" and path:
                 old_covered, old_missed = results.get(path, (set(), set()))
-                results[path] = (old_covered | covered, old_missed | missed)
+                combined_covered = old_covered | covered
+                results[path] = (combined_covered, (old_missed | missed) - combined_covered)
                 path = None
         if not results or path:
             raise ValueError

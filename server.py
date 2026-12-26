@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from engine import LIMIT, assess
+from release_intelligence import assess_repository, demo_request, simulate, verify_passport
+from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
 INPUT_FIELDS = ("patch", "coverage", "incidents", "network_flows", "npm_audit", "baseline_lock", "release_lock")
@@ -17,6 +19,9 @@ STATIC = {
     "/demo-moderate.json": ("demo-moderate.json", "application/json"),
     "/demo-payments.json": ("demo-payments.json", "application/json"),
     "/demo-go.json": ("demo-go.json", "application/json"),
+    "/repository": ("repository.html", "text/html; charset=utf-8"),
+    "/repository.js": ("repository.js", "text/javascript; charset=utf-8"),
+    "/repository.css": ("repository.css", "text/css; charset=utf-8"),
 }
 
 
@@ -50,6 +55,9 @@ class App(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
+        if path in {"/api/repository/assess", "/api/repository/simulate", "/api/repository/verify", "/api/repository/demo-request"}:
+            self.repository_review(path)
+            return
         if path not in {"/api/assess", "/api/assess/stream"}:
             self.send_data(404, {"error": "Endpoint not found."})
             return
@@ -86,6 +94,35 @@ class App(BaseHTTPRequestHandler):
             return
         except ValueError as error:
             self.send_data(422, {"error": str(error)})
+            return
+        self.send_data(200, report)
+
+    def repository_review(self, path):
+        if self.headers.get_content_type() != "application/json":
+            self.send_data(415, {"error": "Send application/json."})
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 1 <= size <= 16_000_000:
+                self.send_data(413, {"error": "Repository request exceeds the supported size limit."})
+                return
+            data = json.loads(self.rfile.read(size))
+            if not isinstance(data, dict):
+                raise ValueError("Supply a repository review object.")
+            now = datetime.now(timezone.utc)
+            if path.endswith("/demo-request"):
+                report = demo_request(data)
+            elif path.endswith("/assess"):
+                report = assess_repository(data, now=now)
+            else:
+                report = assess_repository(data.get("review"), now=now)
+                if path.endswith("/simulate"):
+                    report = simulate(report, data.get("actions"))
+                else:
+                    report = verify_passport(data.get("passport"), report, now)
+        except (ValueError, TypeError, UnicodeError, RecursionError, KeyError) as error:
+            message = str(error) if isinstance(error, ValueError) and not isinstance(error, (json.JSONDecodeError, UnicodeError)) else "The repository review could not be processed."
+            self.send_data(422, {"error": message[:250]})
             return
         self.send_data(200, report)
 

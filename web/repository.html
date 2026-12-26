@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111312">
+  <title>ReleaseGuard | Repository review</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/repository.css">
+  <script defer src="/repository.js"></script>
+</head>
+<body class="repository-page">
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <a href="/" class="wordmark"><span class="rg-mark" aria-hidden="true">RG</span>ReleaseGuard</a>
+      <nav class="review-nav" aria-label="Workspace">
+        <a href="/">Evidence review</a>
+        <a href="/repository" aria-current="page">Repository review</a>
+      </nav>
+      <span class="local"><i></i> Local workspace</span>
+    </div>
+  </header>
+  <main class="shell repo-shell">
+    <section class="repo-intro">
+      <div><p class="eyebrow">Release assurance / Source review</p><h1>Repository review</h1><p>Inspect a revision, trace security evidence, and make a defensible release decision.</p></div>
+      <span class="workspace-scope"><span aria-hidden="true">◎</span> Local analysis · No uploaded code execution</span>
+    </section>
+    <div class="repo-workspace">
+      <aside class="repo-intake" aria-label="Repository inputs">
+        <section class="repo-import panel" aria-labelledby="import-title">
+          <div class="section-heading"><span class="section-icon" aria-hidden="true">↳</span><div><h2 id="import-title">Import repository</h2><p>Select an authorized local folder.</p></div></div>
+          <form id="repo-form" novalidate>
+            <div class="repo-import-grid">
+              <label class="repo-field">Current source folder<span class="upload-zone"><span class="folder-symbol" aria-hidden="true">▱</span><strong>Choose source folder</strong><input id="repo-files" type="file" webkitdirectory multiple required aria-describedby="source-help"><small id="source-help">UTF-8 source · 180 files · 2 MB total · 300 KB/file</small></span></label>
+              <p id="source-selection" class="selection-status" role="status">No source folder selected</p>
+              <label class="repo-field">Repository label<input id="repo-label" maxlength="180" placeholder="my-application"></label>
+              <label class="repo-field">Release policy<select id="repo-policy"><option value="saas">Public SaaS</option><option value="internal">Internal business application</option><option value="sensitive">Sensitive-data application</option><option value="static">Static website</option></select></label>
+              <details class="advanced-inputs"><summary>Baseline &amp; advanced evidence</summary><div class="advanced-fields">
+                <label class="repo-field">Baseline folder (optional)<input id="repo-baseline" type="file" webkitdirectory multiple><small>Compare removed or changed controls.</small></label>
+                <p id="baseline-selection" class="selection-status" role="status">No baseline selected</p>
+                <label class="repo-field">Declared commit SHA<input id="repo-commit" placeholder="Full Git commit SHA"></label>
+                <label class="repo-field">Security contracts (JSON)<input id="repo-contracts" type="file" accept=".json"><small>Optional endpoint-specific requirements.</small></label>
+              </div></details>
+            </div>
+            <button type="submit" class="primary repo-action">Assess source snapshot <span aria-hidden="true">→</span></button>
+            <p class="intake-note">Secret files, build output and unsupported entries are excluded. Exclusions prevent a complete-scope claim.</p>
+          </form>
+        </section>
+        <section class="repo-demo panel" aria-labelledby="demo-title">
+          <div class="section-heading"><span class="section-icon demo-icon" aria-hidden="true">◈</span><div><h2 id="demo-title">Controlled demo</h2><p>Synthetic document service</p></div></div>
+          <p class="demo-description">Compare two builds of an example service with nine executable access-control assertions.</p>
+          <div class="demo-actions"><button type="button" class="example demo-original" id="demo-insecure"><span class="status-dot danger-dot"></span>Review original build <span aria-hidden="true">→</span></button><button type="button" class="example demo-corrected" id="demo-secure"><span class="status-dot safe-dot"></span>Review corrected build <span aria-hidden="true">→</span></button></div>
+          <details class="advanced-inputs demo-probe"><summary>Try an access-control request</summary>
+            <div class="synthetic-preview" aria-label="Synthetic document workspace">
+              <form id="demo-request-form" class="demo-request-form" novalidate>
+                <label class="repo-field">Build<select id="demo-variant"><option value="insecure">Original</option><option value="secure">Corrected</option></select></label>
+                <label class="repo-field">Synthetic account<select id="demo-actor"><option value="alice">Alice</option><option value="bob">Bob</option><option value="admin">Admin</option><option value="">Guest</option></select></label>
+                <label class="repo-field">Requested resource<select id="demo-resource"><option value="doc-a">Alice's roadmap</option><option value="doc-b">Bob's budget</option><option value="admin">Administration</option></select></label>
+                <button type="submit" class="example">Request resource</button>
+              </form>
+              <p class="demo-response" id="demo-response" role="status">Choose an account to try a request.</p>
+            </div>
+          </details>
+        </section>
+      </aside>
+      <section class="repo-main" aria-label="Assessment workspace">
+        <div class="assessment-top"><span class="assessment-label">Assessment workspace</span><p id="repo-status" role="status" class="repo-status">Awaiting source</p></div>
+        <p id="repo-error" role="alert" class="error" hidden></p>
+        <section id="repo-results" aria-live="polite">
+          <div class="repo-empty panel"><div class="empty-instrument" aria-hidden="true"><span></span><span></span><span></span><b>RG</b></div><h2>No assessment yet</h2><p>Import source to inspect your repository, or compare the controlled demo builds.</p><div class="empty-flow"><span>Source snapshot</span><span>Contracts &amp; evidence</span><span>Release decision</span></div></div>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

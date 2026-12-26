@@ -1,0 +1,7 @@
+# ReleaseGuard interface
+
+ReleaseGuard serves release owners and developers investigating security and operational risk. The canonical runtime tokens are in `web/style.css`: deep navy canvas `#080c16`, inset `#0d1421`, raised surface `#182338`, line `#273650`, lime action `#c7fb7c`, and semantic severity colors. Preserve the original evidence dashboard, Segoe UI system typography and Cascadia Mono utility labels. Repository review extends these tokens in `web/repository.css` without changing the shared dashboard.
+
+The repository workspace uses a practical two-column layout: source intake and controlled demo on the left, revision-bound assessment on the right. At narrow widths it stacks into document scrolling, with horizontally scrollable navigation and readable cards. Native select and file controls deliberately retain platform picker behavior. The signature is the focused evidence graph with typed incoming/outgoing relationships and a real directed path to the decision gate when one exists. Graph controls and lists remain keyboard accessible.
+
+Every real finding is tied to its source revision. Any simulation is visually and semantically hypothetical. Show unavailable evidence and source exclusions explicitly; an imported source snapshot does not prove full repository completeness. Inputs and results are transient in memory, not persisted in a URL or browser storage. Clear the actual assessment before running another review and prevent stale asynchronous results from replacing it. Preserve the original dashboard's behavior.

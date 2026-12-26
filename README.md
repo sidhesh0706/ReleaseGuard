@@ -1,16 +1,24 @@
 # ReleaseGuard
 
-**Evidence-based deployment review for release owners**
+**Evidence-based deployment review for release owners and AI-generated applications**
 
 ReleaseGuard brings code changes, test coverage, incident history, and security evidence into a single release review. It returns a **GO**, **CANARY**, or **HOLD** recommendation with a risk breakdown, evidence for each finding, and a rollback checklist. The release owner makes the deployment decision.
 
-Built by **Team LLmborghini** for **Agent Forge**.
+Built by **Team LLmborghini**, first place at **Agent Forge 2026**.
+
+ReleaseGuard now includes a repository review workflow alongside its original evidence-driven release assessment. Run `python server.py` and open [Repository review](http://127.0.0.1:8765/repository) to investigate application-specific contracts, evidence sufficiency, cross-layer risk and revision-bound release advisories.
 
 [Demo video link](DEMO%20VIDEO%20LINK.txt) · [Submission deck](Releaseguard%20Final%20PPT.pptx) · [Run the checkout demo](#demo-walkthrough)
 
 ---
 
 ## Highlights
+
+- **Security contracts.** Infer endpoint requirements from supported Python, Express and Next.js route patterns. Declare additional requirements with JSON. Bundled synthetic service tests independently demonstrate cross-user and administrator authorization failures and their correction.
+- **Revision-bound evidence.** Assess a source snapshot and optional baseline, flag changed or removed security controls, check report freshness and identity and block releases when mandatory verification is missing.
+- **Risk graph and remediation.** Navigate typed evidence relationships and simulate the effect of corrective actions. Hypothetical outcomes never change the actual recommendation.
+- **Release Passport.** Export an unsigned advisory binding a source digest, policy, verification results and evidence digests. Verify it against a fresh assessment and optionally a supplied build manifest.
+- **Dependency intelligence.** Trace resolved npm package instances and shared paths, including diamond-shaped dependencies. Identify candidate privacy flows and missing resolution evidence.
 
 - **Network sniffing exposure.** Review supplied, classified network-flow metadata for sensitive data on cleartext or unverified transport. The app uses metadata from your monitoring workflow.
 - **Transitive dependencies and vulnerabilities.** Import an npm audit report, compare baseline and proposed lockfiles, and inspect dependency paths in 3D or flat view.
@@ -20,19 +28,69 @@ Built by **Team LLmborghini** for **Agent Forge**.
 
 ---
 
+## Repository review walkthrough
+
+1. Run `python server.py` and visit `/repository`.
+2. Expand **Try an access-control request** in the controlled demo, then select Alice and Bob's budget. The original handler returns HTTP 200 for Alice's unauthorized request. The corrected handler returns HTTP 403.
+3. Click **Review original build**. ReleaseGuard executes nine positive and negative assertions across four contracts. Two contracts fail and trigger **HOLD**, even at an observed risk score of 20/100.
+4. Inspect the source-linked findings and risk graph. Select the proposed remediation actions to simulate promotion eligibility.
+5. Click **Review corrected build**. The source is different and the same assertions run again. All four contracts pass and the bounded synthetic review recommends **GO**.
+6. Open **Passport**, download the JSON and verify it. Selecting the original build and checking the corrected build's passport demonstrates revision mismatch.
+
+The synthetic service uses in-process, synthetic identity assertions. It does not expose an insecure production service or exercise an arbitrary uploaded repository. See [engineering details and presentation guide](docs/repository-review.md) for the complete trust model and limitations.
+
+### Repository CLI and CI
+
+```sh
+python review_cli.py --demo secure --out secure-review.json --passport-out secure-passport.json
+python review_cli.py --demo secure --verify secure-passport.json
+python review_cli.py --source ./application --baseline ./previous --policy saas --out review.json
+python -m unittest -v
+python benchmark_release.py
+```
+
+The repository CLI ingests bounded UTF-8 source files from an explicitly selected local directory, counts excluded file/directory entries, and does not execute application code. Browser imports count excluded files. A static-site GO requires an explicitly enumerated, bounded passive source selection with no exclusions; the supplied scope is importer-declared, not independent proof of a complete repository. Imported dynamic applications remain HOLD while mandatory independent security tests are unsupported. Use `--fail-on-hold` for a blocking CI exit status. The included GitHub Actions workflow runs unit and API tests, syntax checks and synthetic release verification.
+
+### Synthetic policy benchmark
+
+Reproducible command `python benchmark_release.py`. The 40 handcrafted scenarios include 30 release-blocking cases and 10 eligible controls. Five additional variations within that set are labeled as holdout cases. They do not represent an independently collected dataset.
+
+| Metric | Original diff engine | Repository review |
+| --- | ---: | ---: |
+| Cases correctly blocked (of 30) | 8 | 30 |
+| Must-block cases recommended GO | 9 | 0 |
+| Must-block cases recommended CANARY | 13 | 0 |
+| Eligible controls recommended GO (of 10) | 9 | 10 |
+
+The benchmark measures agreement with the stated synthetic release policy. It does not establish real-world vulnerability-detection accuracy, calibrated failure probabilities, or production readiness.
+
+---
+
 ## Screenshots
 
-The release advisory recommends **HOLD** at **88/100** and identifies the restore-plan requirement:
+Captured from the actual local application during the automated desktop browser workflow (1440 × 1200). The examples use the bundled synthetic service, not production findings.
 
-![Release advisory showing seven inputs, an 88/100 risk score, and the restore-plan requirement](docs/screenshots/release-advisory.webp)
+### Repository import
 
-Security evidence flags two network flows and traces the high-severity audit finding to a transitive dependency:
+![Import-first ReleaseGuard repository workspace](docs/screenshots/repository-import.webp)
 
-![Security evidence showing two flagged flows and a 3D dependency path from @demo/telemetry to demo-replay](docs/screenshots/security-evidence.webp)
+### Security contracts and mandatory release gate
 
-The privacy view links a potential exposure to `src/checkout.js:3` for runtime verification:
+![Synthetic original build, HOLD decision, and executed access-control assertions](docs/screenshots/repository-contracts.webp)
 
-![Candidate privacy route showing the source location, telemetry call, and dependency path](docs/screenshots/privacy-route.webp)
+### Interactive risk graph
+
+![Focused security contract, typed relationships, and directed path to the release gate](docs/screenshots/repository-risk-graph.webp)
+
+### Remediation simulator
+
+![Hypothetical GO after proposed actions, with the actual assessment remaining HOLD](docs/screenshots/repository-remediation.webp)
+
+### Release Passport
+
+![Corrected synthetic build and matching unsigned revision-bound passport](docs/screenshots/repository-passport.webp)
+
+Original award-winning evidence dashboard remains available: [release advisory](docs/screenshots/release-advisory.webp) · [security evidence](docs/screenshots/security-evidence.webp) · [privacy route](docs/screenshots/privacy-route.webp).
 
 ---
 
@@ -65,23 +123,27 @@ PORT=9000 python server.py
 
 ## Repository architecture
 
+```mermaid
+flowchart LR
+    A[Local folder or synthetic demo] --> B[Bounded source intake and SHA-256 manifest]
+    C[Optional baseline and reports] --> B
+    B --> D[Route and contract inventory]
+    B --> E[Static findings and dependency graph]
+    D --> F[Evidence status and mandatory policy gates]
+    E --> F
+    F --> G[GO / CANARY / HOLD advisory]
+    G --> H[Risk graph and hypothetical remediation]
+    G --> I[Revision-bound unsigned Release Passport]
 ```
-ReleaseGuard/
-├── engine.py                   # Core assessment engine, diff parser, coverage mapping & scoring
-├── security_evidence.py        # Network flow metadata & npm audit report analysis
-├── dependency_evidence.py      # npm lockfile graph comparison & candidate privacy routes
-├── server.py                   # Local HTTP API and static file web server
-├── test_dependency_evidence.py # Comprehensive test suite
-├── web/                        # Web dashboard assets & demo fixtures
-│   ├── index.html              # Accessible UI structure & upload controls
-│   ├── app.js                  # Frontend state, streaming client & DOM rendering
-│   ├── style.css               # Responsive stylesheet & 3D dependency visualization
-│   ├── demo.json               # Full synthetic checkout fixture (HOLD)
-│   ├── demo-moderate.json      # Moderate service change fixture (CANARY)
-│   ├── demo-payments.json      # Payment retry fixture (CANARY)
-│   └── demo-go.json            # Low-risk maintenance fixture (GO)
-└── docs/screenshots/          # Advisory screenshots for documentation
-```
+
+| Component | Responsibility |
+| --- | --- |
+| `server.py` | Standard-library HTTP server, loopback by default; serves both dashboards and JSON APIs. |
+| `engine.py`, `security_evidence.py`, `dependency_evidence.py` | Original diff, coverage, incidents, network metadata and npm lockfile evidence. |
+| `release_intelligence.py`, `security_contracts.py` | Source manifest, baseline regression checks, contracts, policy gates, graph and passport. |
+| `review_cli.py`, `release_diff.py` | Local selection, exclusion accounting and revision comparison. |
+| `web/repository.html`, `web/repository.js`, `web/repository.css` | Import-first repository workspace with interactive evidence views; original dashboard unchanged. |
+| `benchmark_release.py`, `test_browser.mjs`, `test_*.py` | Synthetic policy benchmark, desktop/mobile browser integration and unit/API regression checks. |
 
 ---
 
